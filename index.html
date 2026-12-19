@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Face &amp; Deepfake Trends at ICLR 2024–2027</title>
+<meta name="description" content="Which face-understanding and deepfake-detection topics grew or shrank among ICLR main-track submissions, 2024–2027.">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <div class="brand">
+      <a href="index.html">Face &amp; Deepfake Trends at ICLR</a>
+      <span class="sub">Face understanding and deepfake detection in ICLR main-track submissions, 2024–2027</span>
+    </div>
+    <nav class="nav" aria-label="Sections">
+      <a href="#overview">Overview</a><a href="#areas">Areas</a><a href="#keywords">Keywords</a><a href="#papers">Papers</a><a href="#methods">Methods</a><a href="survey.html">Survey</a>
+    </nav>
+    <div class="seg" role="group" aria-label="Paper set">
+      <button type="button" data-view="all" aria-pressed="true">All submissions</button>
+      <button type="button" data-view="accepted" aria-pressed="false">Accepted papers (2024–2026)</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="overview" class="hero">
+    <h1>Face &amp; deepfake research at ICLR, 2024–2027</h1>
+    <p class="lead" id="ov-lead">How many ICLR papers work on faces or synthetic-media forensics, and which topics are rising.</p>
+    <div class="kpis" id="kpis"></div>
+    <div class="cards" id="findings"></div>
+  </section>
+
+  <section id="areas">
+    <h2>Areas</h2>
+    <p class="lead">Five areas, one panel each. Click a panel to list its papers.</p>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Metric" id="metric-seg">
+        <button type="button" data-metric="share" aria-pressed="true">Share of ICLR</button>
+        <button type="button" data-metric="count" aria-pressed="false">Paper count</button>
+      </div>
+    </div>
+    <div class="multiples" id="area-mults"></div>
+    <h3>Methods used by field papers</h3>
+    <div class="multiples" id="method-mults"></div>
+    <h3 id="movers-title">Movers</h3>
+    <p class="muted small" id="movers-lead"></p>
+    <div class="panel movers" id="movers"></div>
+  </section>
+
+  <section id="keywords">
+    <h2>Keywords</h2>
+    <p class="lead">Track up to three terms across titles and abstracts of field papers. Case, spaces and hyphens are ignored.</p>
+    <div class="row">
+      <input type="search" class="kw-input" id="kw" placeholder="e.g. diffusion, gaussian splatting, mllm" aria-label="Keywords, comma-separated">
+      <div class="seg" role="group" aria-label="Keyword metric" id="kw-seg">
+        <button type="button" data-metric="share" aria-pressed="true">% of field papers</button>
+        <button type="button" data-metric="count" aria-pressed="false">Count</button>
+      </div>
+    </div>
+    <div class="panel"><div class="legend" id="kw-legend"></div><div id="kw-chart"></div></div>
+  </section>
+
+  <section id="papers">
+    <h2>Papers</h2>
+    <p class="lead" id="papers-lead">Every field paper in the current view, with the text that matched.</p>
+    <div class="filters">
+      <label class="q">Search<input type="search" id="f-q" placeholder="title, abstract, id"></label>
+      <label>Year<select id="f-year"></select></label>
+      <label>Area<select id="f-area"></select></label>
+      <label>Method<select id="f-method"></select></label>
+      <label>Decision<select id="f-dec"></select></label>
+      <label>Min score<input type="number" id="f-score" step="0.5" min="0" max="10" placeholder="any"></label>
+      <label>Sort<select id="f-sort">
+        <option value="new">Newest</option><option value="hi">Score high→low</option><option value="lo">Score low→high</option>
+      </select></label>
+    </div>
+    <div class="row">
+      <span class="muted small" id="p-count"></span>
+      <button type="button" class="btn" id="p-reset">Reset filters</button>
+      <button type="button" class="btn" id="p-csv">Export CSV</button>
+    </div>
+    <ol class="plist" id="plist"></ol>
+    <div class="pager"><button type="button" class="btn" id="p-prev">Previous</button><span id="p-page"></span><button type="button" class="btn" id="p-next">Next</button></div>
+  </section>
+
+  <section id="methods">
+    <h2>Methods</h2>
+    <p class="lead">Paper metadata from a pinned public snapshot, classified by transparent text rules and checked by a manual audit.</p>
+    <div class="prose" id="methods-body"></div>
+  </section>
+</main>
+
+<footer class="site-footer"><div class="wrap" id="footer"></div></footer>
+
+<script src="data/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

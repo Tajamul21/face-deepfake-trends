@@ -1,0 +1,1032 @@
+{
+ "schema": "face-trends taxonomy proposal v1",
+ "angle": "merged (structure proposal as base; precision fixes from the 60-paper audit)",
+ "created_by": "pipeline/rules.json (hand-edited)",
+ "matching": {
+  "fields": [
+   "title",
+   "abstract"
+  ],
+  "normalization": "lower case; hyphens, dashes, slashes and underscores become spaces; whitespace collapsed. Patterns use spaces where the source may have hyphens.",
+  "sense_filters": "applied first; their matches are blanked out (replaced by \" | \") so other senses of \"face\" never satisfy a signal.",
+  "signal_wrapper": "(?<![a-z0-9])(?:PATTERN)(?![a-z0-9]) with re.IGNORECASE (word-bounded, case-insensitive)",
+  "clause": "all signals in \"all\", at least one in \"any\" (if present), none in \"none\". field \"any\" = title or abstract; field \"title\" = the \"all\" signals must match in the title. defer_to: a clause satisfied only through the abstract does not fire if the paper already matches one of the listed areas.",
+  "area": "OR of clauses; evaluation order recog, analysis, forensics, security, gen (gen defers).",
+  "match_field": "\"title\" if some firing clause is satisfied by the title alone, else \"abstract\".",
+  "strength": "\"strong\" if match_field is title or the first signal of the firing clause occurs at least twice in title+abstract; otherwise \"weak\" (useful for audit strata).",
+  "lens": "paper must be in the field (any area) and satisfy the lens clause; method:<id> refers to a method family.",
+  "methods": "pattern over the title+abstract of every main-track submission (shares of the whole conference are possible).",
+  "weak_rule": "precision fix: a clause satisfied only in the abstract needs its matched terms to occur at least twice in the abstract"
+ },
+ "sense_filters": [
+  {
+   "id": "sf_idiom",
+   "name": "Idioms and names that are not human faces (Hugging Face, in the face of, face-to-face, face value)",
+   "pattern": "hugging ?face|in the face of|on the face of it|face to face|face value|face validity|about face|save face|lose face|type ?faces?|en face"
+  },
+  {
+   "id": "sf_geometry",
+   "name": "Faces of geometric objects (mesh, polygon, polytope or cube faces)",
+   "pattern": "faces? of (?:a |an |the |each |every |its |this |these |all |their )?(?:\\w+ )?(?:polytopes?|polyhedr\\w*|simplex\\w*|simplices|cubes?|hypercubes?|meshe?s?|cells?|tetrahedr\\w*|triangles?|prisms?|polygons?|solids?|lattices?|complexes|boxes|dice|shapes?|objects?)|(?:mesh|triangle|triangular|polygon|polygonal|simplicial|polytope|polyhedral|polyhedron|cube|lattice|quad|quadrilateral|boundary|cad|b rep|brep|planar|convex|hull|voronoi|cell|tetrahedral|adjacent|neighbou?ring|shared) faces?|vertices,? (?:edges,? )?(?:and )?faces|edges,? (?:and )?faces|faces,? (?:and )?(?:edges|vertices)|face (?:counts?|normals?|adjacency|lattices?|enumeration|splitting|culling|indices)"
+  },
+  {
+   "id": "sf_verb",
+   "name": "The verb 'to face' (e.g. 'methods face challenges', 'when faced with')",
+   "pattern": "fac(?:e|es|ed) (?:with |by )?(?:a|an|the|two|three|four|five|several|many|multiple|various|numerous|significant|substantial|considerable|serious|severe|critical|fundamental|key|major|unique|inherent|notable|similar|new|additional|high|higher|growing|increasing|persistent|practical|common|important|great|greater|steep|heavy|limited|scalability|computational|non trivial|nontrivial|intrinsic|unprecedented|inevitable|distinct|certain|some|such|this|these|those|its|their|our|both|difficult\\w*|challeng\\w*|issues?|problems?|limitations?|obstacles?|bottlenecks?|trade ?offs?|risks?|hurdles?|barriers?|pressures?|tensions?|dilemmas?|constraints?|threats?|competition|uncertaint\\w*|criticism|scrutiny|questions?|shortcomings|drawbacks|deficiencies|inefficienc\\w*|instabilit\\w*|degradation|hallucinations?|distribution shifts?|catastrophic|exploding|vanishing|prohibitive|excessive|exponential|quadratic|out of distribution|real world|sparse|sparsity|noisy|long|slow|poor|reduced|diminishing|ambiguous|ambiguity|inconsisten\\w*|overfitting|delays?|latency|costs?|expensive)|(?:we|they|it|one|models?|methods?|approaches|algorithms?|systems?|agents?|llms?|vlms?|mllms?|networks?|policies|learners?|practitioners|researchers|users|developers|solutions?|techniques?|frameworks?|paradigms?|pipelines?|architectures?|transformers?|still|often|also|may|might|can|could|will|would|must|typically|commonly|frequently|usually|inevitably|currently|increasingly|already|generally|necessarily|invariably|consistently|routinely|largely|yet|thus|therefore|hence|which) fac(?:e|es|ed)(?! (?:recogni\\w*|verif\\w*|identif\\w*|detect\\w*|images?|videos?|photos?|datasets?|forger\\w*|swap\\w*|anti\\w*|liveness|attributes?|landmarks?|parsing|reconstruction|generation|editing|restoration|super|alignment|clustering|retrieval|presentation|morph\\w*|anonymi\\w*|privacy|expressions?|emotions?|regions?|crops?|embeddings?|templates?|features?|models?|representations?|identit\\w*|shape|animation|reenact\\w*|avatars?|portraits?|quality|understanding|perception|analysis))|faced|facing"
+  },
+  {
+   "id": "sf_verb2",
+   "name": "'X faces' as a verb after a task noun (e.g. 'generation faces constraints')",
+   "pattern": "(?:generation|learning|training|inference|deployment|modell?ing|optimi[sz]ation|design|evaluation|research|alignment|retrieval|reasoning|planning|control|prediction|estimation) fac(?:e|es|ed)(?! (?:recogni\\w*|images?|videos?|datasets?|swap\\w*|editing|generation))"
+  }
+ ],
+ "signals": [
+  {
+   "id": "face",
+   "role": "context",
+   "name": "Human faces as the object of study (facial, faces, portraits, selfies)",
+   "pattern": "facial\\w*|faces?|portraits?|headshots?|selfies?"
+  },
+  {
+   "id": "human",
+   "role": "context",
+   "name": "People as the depicted subject (faces, portraits, persons, humans, celebrities, characters)",
+   "pattern": "faces?|facial\\w*|portraits?|persons?|people|humans|human (?:images?|videos?|photos?|subjects?|bod(?:y|ies)|appearance|figures?|portraits?|identit\\w*|centric|motion|animation|avatars?|characters?|faces?)|celebrit(?:y|ies)|characters?|selfies?|headshots?|individuals?|likeness(?:es)?"
+  },
+  {
+   "id": "forensic_ctx",
+   "role": "context",
+   "name": "Detection or forensic intent (detect, forensic, localize, authenticate, real vs fake)",
+   "pattern": "detect\\w*|forensic\\w*|locali[sz]\\w*|authenticat\\w*|authenticity|discriminat\\w*|distinguish\\w*|countermeasures?|(?:real|genuine|authentic|pristine|bona fide) (?:or|vs|versus|and|from) (?:\\w+ )?(?:fake|synthetic|generated|forged|manipulated)"
+  },
+  {
+   "id": "fr_task",
+   "role": "anchor",
+   "area": "recog",
+   "name": "Face recognition, verification, identification or clustering",
+   "pattern": "fac(?:e|ial) (?:recogni\\w*|verification|verif(?:y|ying|ier|iers)|identification|clustering|re identification)|face (?:matchers?|matching|retrieval|search)|kinship (?:verification|recognition)|facial biometrics?|face biometrics?"
+  },
+  {
+   "id": "face_detect_align",
+   "role": "anchor",
+   "area": "analysis",
+   "name": "Face detection, landmarks, alignment or face parsing",
+   "pattern": "(?<!fake )(?<!forged )(?<!forgery )(?<!deepfake )(?<!generated )(?<!synthetic )(?<!manipulated )(?<!swapped )(?<!spoof )face (?:detection|detectors?)|wider ?face|fac(?:e|ial) (?:landmarks?|keypoints?|key points|alignment|parsing|semantic segmentation|segmentation|part segmentation|region segmentation)|wflw|300 ?w|cofw|aflw|celebamask ?hq"
+  },
+  {
+   "id": "face_3d",
+   "role": "anchor",
+   "area": "analysis",
+   "name": "3D face reconstruction, morphable face models (3DMM, FLAME) or face tracking",
+   "pattern": "3d (?:face|faces|facial|head|heads) (?:reconstruction|shapes?|geometry|capture|tracking|alignment|models?|modell?ing|meshe?s?|scans?|priors?)|(?:face|facial|head) (?:reconstruction|shape reconstruction|tracking|performance capture|geometry|scans?)|monocular (?:3d )?(?:face|facial|head)\\w*|3d ?mms?|(?:3d )?morphable (?:face |head )?models?|flame (?:model|meshe?s?|parameters?|template|based|head|rig\\w*|topology|coefficients?)|nersemble|now benchmark|facescape"
+  },
+  {
+   "id": "face_expr",
+   "role": "anchor",
+   "area": "analysis",
+   "name": "Facial expressions, action units, micro-expressions or lip reading",
+   "pattern": "(?:facial |dynamic facial |static facial )?expression recognition|fac(?:e|ial) (?:expression|emotion|affect\\w*) (?:recognition|analysis|understanding|classification|perception|estimation|detection|reasoning|comprehension|intensity)|facial (?:emotions?|affect\\w*|expressions?|behaviou?rs?|action units?|action coding|movements?|muscle\\w*|cues?|micro ?expressions?)|action units? \\(aus?\\)|au (?:detection|recognition|intensity|estimation|occurrence)|micro ?expressions?|affectnet|raf ?db|fer ?2013|ferplus|dfew|ferv ?39k|mafw|aff ?wild ?2?|bp4d\\w*|disfa\\w*|casme\\w*|lip ?reading|lipreading|(?<!audio )visual speech recognition"
+  },
+  {
+   "id": "affect_health",
+   "role": "anchor",
+   "area": "analysis",
+   "name": "Emotion, affect or health cues read from people (needs a face mention)",
+   "pattern": "emotion (?:recognition|understanding|reasoning|analysis|perception|detection|estimation|classification)|emotional (?:states?|expressions?|cues?)|affective (?:computing|states?|behaviou?rs?|signals?)|valence (?:and )?arousal|arousal (?:and )?valence|remote photoplethysmography|rppg|(?:remote )?(?:heart|pulse) rate (?:estimation|measurement)|pain (?:estimation|assessment|detection|intensity|recognition)|depression (?:detection|assessment|recognition|screening|estimation)|facial phenotyp\\w*|genetic syndromes?|deception detection|engagement (?:detection|estimation)"
+  },
+  {
+   "id": "face_attr",
+   "role": "anchor",
+   "area": "analysis",
+   "name": "Facial attributes, age, gender or kinship estimation (needs a face mention)",
+   "pattern": "fac(?:e|ial) attributes?|(?:facial |face )?attribute (?:recognition|classification|prediction|estimation)|(?:facial|face|apparent|perceived) age|age (?:estimation|prediction|recognition|classification|estimator)|age (?:and|or) gender|utkface|imdb ?wiki|fg ?net|cacd|appa ?real|morph ?ii|morph album|(?:gender|ethnicity|race|sex) (?:classification|recognition|estimation|prediction|inference)|soft biometrics?"
+  },
+  {
+   "id": "gaze_pose",
+   "role": "anchor",
+   "area": "analysis",
+   "name": "Gaze estimation, gaze following or head-pose estimation",
+   "pattern": "gaze (?:estimation|estimators?|target\\w*|following|redirection|direction estimation|object detection)|(?:3d |appearance based )gaze|mpii ?(?:face)?gaze|eth ?xgaze|gaze ?360|gazefollow|gaze ?capture|eyediap|videoattentiontarget|head pose estimation|head (?:pose|orientation) (?:estimation|prediction|regression)|300 ?w ?lp|aflw ?2000|biwi"
+  },
+  {
+   "id": "face_restore",
+   "role": "anchor",
+   "area": "analysis",
+   "name": "Face restoration, super-resolution, inpainting or face image quality",
+   "pattern": "(?:blind )?fac(?:e|ial) (?:image |video )?(?:restoration|super resolution|hallucination (?:networks?|methods?)|inpainting|deblurring|denoising|enhancement|completion|retouching)|face (?:image )?quality(?: assessment)?|facial image quality|celeba test|wider test|webphoto|lfw test|blind face"
+  },
+  {
+   "id": "face_mllm",
+   "role": "anchor",
+   "area": "analysis",
+   "name": "Face understanding by foundation models and multimodal LLMs (face VQA, face benchmarks)",
+   "pattern": "fac(?:e|ial) (?:understanding|perception|vqa|question answering|captions?|captioning|descriptions?|reasoning|representation learning|foundation models?|pre ?training)|face centric|facexbench|facebench|face human bench|face llava|facellm|faceinsight|favchat|emotion llama|affectgpt|mme emotion|emotionhallucer|human mme|facecaption ?\\w*|faceptor|facexformer|generalist face|unified (?:face|facial) (?:analysis|perception|understanding|models?)"
+  },
+  {
+   "id": "talking",
+   "role": "anchor",
+   "area": "gen",
+   "name": "Talking heads, lip sync or speech-driven face animation",
+   "pattern": "talking (?:heads?|faces?|portraits?|avatars?|head videos?|face videos?)|lip ?sync\\w*|lip synchroni[sz]\\w*|(?:audio|speech|voice|music) driven (?:\\w+ ){0,2}(?:talking|faces?|facial|portraits?|heads?|avatars?|lips?|humans?)|(?:visual|video) dubbing|(?:3d )?facial animation|face animation|listening heads?|listener (?:heads?|motions?|responses?|reactions?)|dyadic (?:talking|heads?|avatars?|facial)|facial reactions? generation|speaking (?:heads?|faces?|portraits?)"
+  },
+  {
+   "id": "reenact_swap",
+   "role": "anchor",
+   "area": "gen",
+   "name": "Portrait animation, face reenactment or face swapping",
+   "pattern": "portrait (?:animation|video generation|video synthesis|image animation)|animat\\w* (?:a |the |static |still |single )?portraits?|(?:face|facial|head|expression) re ?enact\\w*|reenact\\w*|expression transfer|face ?swap\\w*|swap\\w* faces?|face replacement|face transfer"
+  },
+  {
+   "id": "face_edit",
+   "role": "anchor",
+   "area": "gen",
+   "name": "Face or portrait editing (attributes, expression, aging, makeup, relighting)",
+   "pattern": "(?:face|facial|portrait|headshot) (?:image |photo )?(?:editing|manipulation|attribute editing|attribute manipulation|relighting|stylization|aging|ageing|beautification|makeup|sketch synthesis|caricatures?)|facial (?:attribute|expression) (?:editing|manipulation)|face aging|age (?:progression|editing|transformation)|makeup transfer|hair ?style (?:editing|transfer)|(?:edit\\w*|manipulat\\w*) (?:\\w+ ){0,2}(?:facial|face) (?:attributes?|expressions?|images?|photos?)"
+  },
+  {
+   "id": "id_gen",
+   "role": "anchor",
+   "area": "gen",
+   "name": "Identity-preserving or personalized generation of people (needs people as subject)",
+   "pattern": "(?:identity|id) (?:preserv\\w+|consisten\\w+|customi[sz]\\w+|personali[sz]\\w+|fidelity|injection|conditioned|conditioning|driven|aware generation)|(?:personali[sz]ed|customi[sz]ed|zero shot|tuning free|training free) (?:portrait|face|facial|photo|human|people|identity|id)s? (?:image |video )?(?:generation|synthesis|customi[sz]ation|personali[sz]ation)|(?:zero shot|tuning free|training free|encoder based) (?:identity|id|face|human|subject) (?:customi[sz]ation|personali[sz]ation|preservation)|photomaker|instantid|pulid|arc2face|consisid|infiniteyou|ip ?adapter ?face ?id|faceid|multi ?(?:id|identity|person|human|subject) (?:customi[sz]ation|personali[sz]ation|generation|image generation|video generation)|subject (?:to video|driven video|consistent video)|copy ?paste (?:artifacts?|problem|issue|effect)"
+  },
+  {
+   "id": "head_avatar",
+   "role": "anchor",
+   "area": "gen",
+   "name": "3D/4D head avatars and 3D-aware portrait generation",
+   "pattern": "(?:head|face|facial|portrait) avatars?|codec avatars?|3d aware (?:face|portrait|head|gan|generat)\\w*|eg3d|panohead|full head\\w* (?:avatars?|generation|synthesis|reconstruction|models?)|360 (?:degree )?(?:full )?heads?|(?:3d|4d) (?:head|portrait|face|facial)s? (?:avatars?|generation|animation|synthesis|modell?ing|capture)|(?:nerf|neural radiance)(?: based)? (?:heads?|faces?|portraits?)|digital (?:heads?|faces?)"
+  },
+  {
+   "id": "face_synth",
+   "role": "anchor",
+   "area": "gen",
+   "name": "Face or portrait image/video generation",
+   "pattern": "(?:face|facial|portrait|human face) (?:image |video |photo )?(?:generation|synthesis|generators?)|(?:generat|synthesi[sz])\\w* (?:\\w+ ){0,2}(?:human )?(?:faces|portraits)|face generative models?|(?:portrait|face|facial) videos? (?:generation|synthesis)"
+  },
+  {
+   "id": "human_anim",
+   "role": "anchor",
+   "area": "gen",
+   "name": "Full-body human animation, digital humans or avatars (related when a face is involved)",
+   "pattern": "human (?:image |video )?animation|human video (?:generation|synthesis)|(?:audio|speech) driven (?:\\w+ ){0,2}(?:body|gestures?|motion)|co ?speech gestures?|gesture generation|pose guided (?:human |person )?(?:image|video|person)\\w*|character animation|digital humans?|(?:3d |4d |gaussian |neural |animatable |photorealistic |full body |clothed |human |realistic )avatars?"
+  },
+  {
+   "id": "deepfake",
+   "role": "anchor",
+   "area": "forensics",
+   "name": "Deepfakes or face forgeries (incl. FaceForensics++, Celeb-DF, DFDC)",
+   "pattern": "deep ?fakes?|deepfak\\w*|fac(?:e|ial) forger(?:y|ies)|forged faces?|manipulated faces?|fake faces?|face forensics?|faceforensics\\w*|ff ?\\+\\+|celeb ?df\\w*|dfdc|deeperforensics\\w*|wild ?deepfake|forgerynet|deepfakebench|df40|fac(?:e|ial) manipulation detection"
+  },
+  {
+   "id": "aigen_detect",
+   "role": "anchor",
+   "area": "forensics",
+   "name": "Detection of AI-generated or synthetic images, video or audio",
+   "pattern": "(?:ai generated|ai synthesi[sz]ed|ai created|machine generated|model generated|diffusion generated|gan generated|synthetic|synthesi[sz]ed|generated|fake|aigc|aigi) (?:image|video|audio|speech|media|face|photo|artwork|imagery|visual content|art)s? (?:detection|detectors?|detecting|forensics?|attribution|identification|localization|discrimination)|(?:detect\\w*|identif\\w*|distinguish\\w*|spot\\w*|expos\\w*|classif\\w*|discriminat\\w*) (?:\\w+ ){0,3}(?:ai generated|ai synthesi[sz]ed|ai created|machine generated|diffusion generated|gan generated|fake|forged|deepfake|synthetically generated) (?:images?|imagery|videos?|audio|speech|media|faces?|photos?|content|artworks?|art)|aigc (?:image )?detect\\w*|aigi (?:detect\\w*|forensics?)|(?:real|genuine|authentic|natural) (?:\\w+ ){0,2}(?:and|or|vs|versus|from) (?:\\w+ ){0,2}(?:fake|synthetic|generated|ai generated) (?:images?|videos?|faces?|media|audio|speech)|universal (?:fake|deepfake|synthetic) (?:image )?detect\\w*|unseen (?:generators?|generative models?|forgery methods?)|genimage|genvideo|genvidbench|aigibench|wildfake|synthbuster|forensic\\w* (?:\\w+ ){0,2}(?:generated|synthetic) (?:images?|videos?|media)"
+  },
+  {
+   "id": "manip_loc",
+   "role": "anchor",
+   "area": "forensics",
+   "name": "Image/video manipulation detection and localization (splicing, copy-move, tampering)",
+   "pattern": "(?:image|video|photo|document|visual|media) (?:manipulation|forgery|forgeries|tamper\\w*|splicing) (?:detection|detectors?|localization|localisation|analysis|forensics?|grounding|segmentation)|image forger(?:y|ies)|copy ?move|(?:forgery|manipulation|tamper\\w*|splicing) (?:detection and )?locali[sz]ation|forgery detection|imdl|splicing detection|tampering detection|tampered (?:images?|regions?|videos?|areas?|documents?)|manipulated (?:images?|regions?|videos?|media)|(?:multimodal|multi modal) (?:media )?manipulation|media manipulation|dgm4|temporal forgery locali[sz]ation"
+  },
+  {
+   "id": "audio_fake",
+   "role": "anchor",
+   "area": "forensics",
+   "name": "Speech, audio or audio-visual deepfakes and spoofing countermeasures",
+   "pattern": "(?:speech|audio|voice|singing|vocal|music|song|sound|environmental sound) (?:deep ?fakes?|deepfak\\w*|anti ?spoof\\w*|spoof\\w*|forger\\w*|forensics?)|spoof(?:ed|ing)? (?:speech|audio|utterances?|voices?)|asv ?spoof\\w*|(?:spoofing|anti spoofing) countermeasures?|countermeasures? (?:against|for) spoof\\w*|codecfake\\w*|wavefake|partial ?spoof\\w*|partially spoofed|(?:fake|synthetic|synthesi[sz]ed|generated|cloned) (?:speech|audio|voice|song)s? (?:detection|detectors?)|detect\\w* (?:\\w+ ){0,3}(?:fake|synthetic|synthesi[sz]ed|ai generated|generated|cloned|deepfake) (?:speech|audio|voices?|songs?|music)|audio ?visual (?:deep ?fakes?|deepfak\\w*|forger\\w*|manipulation)|fakeavceleb|lav ?df|av ?deepfake ?1m"
+  },
+  {
+   "id": "gen_attrib",
+   "role": "anchor",
+   "area": "forensics",
+   "name": "Attribution or fingerprinting of the generator behind synthetic media",
+   "pattern": "(?:generator|generative model|gan|diffusion model|image generator|text to image model|source generator|deepfake) (?:attribution|fingerprint\\w*|identification|tracing|traceability)|(?:attribut\\w*|trac\\w*|identif\\w*) (?:the )?(?:source|origin) (?:\\w+ ){0,3}(?:generated|synthetic|fake) (?:images?|videos?|audio|speech|content|media)|(?:generated|synthetic|fake|ai generated) (?:images?|videos?|audio|speech|media) (?:\\w+ ){0,2}(?:attribution|source tracing)|model parsing|reverse engineer\\w* (?:of )?(?:generative|deepfake|gan|diffusion)\\w*|gan fingerprints?"
+  },
+  {
+   "id": "media_watermark",
+   "role": "anchor",
+   "area": "forensics",
+   "name": "Watermarking or provenance of generated images, video or audio (adjacent topic)",
+   "pattern": "(?:image|video|audio|speech|diffusion|visual|latent|invisible|semantic|tree ring|generative) watermark\\w*|watermark\\w* (?:\\w+ ){0,4}(?:images?|videos?|audio|speech|diffusion models?|generated content|text to image|t2i|image generat\\w*|video generat\\w*)|c2pa|content credentials|content provenance|media provenance|stable signature"
+  },
+  {
+   "id": "face_pad",
+   "role": "anchor",
+   "area": "security",
+   "name": "Face anti-spoofing, presentation-attack, liveness or morphing-attack detection",
+   "pattern": "(?:face|facial) (?:anti ?spoof\\w*|spoof\\w*|liveness|presentation attacks?|pad|attack detection|morph\\w*|morph attacks?)|anti ?spoof\\w*|presentation attacks?(?: detection)?|liveness detection|(?:print|photo|replay|video replay|3d mask|silicone mask|paper mask) attacks?|morph(?:ing)? attacks?(?: detection)?|oulu ?npu|casia (?:fasd|surf|cefa)|msu ?mfsd|siw ?mv?2?|celeba ?spoof|wmca|uniattackdata|physical (?:and )?digital (?:face )?attacks?|unified (?:physical (?:and )?digital |face )?attack detection"
+  },
+  {
+   "id": "face_privacy",
+   "role": "anchor",
+   "area": "security",
+   "name": "Face anonymization, de-identification, template protection or identity inference",
+   "pattern": "(?:face|facial|identity|video|visual|image|person|people) (?:anonymi[sz]\\w*|de ?identif\\w*)|anonymi[sz]\\w* (?:\\w+ ){0,2}faces?|de ?identif\\w* (?:of )?(?:\\w+ )?faces?|anti (?:facial|face) recognition|(?:facial|face|biometric) privacy|privacy (?:preserving|protecting|protected|aware) (?:face|facial)\\w*|template (?:protection|inversion|reconstruction)|cancel(?:l)?able biometric\\w*|identity (?:cloak\\w*|protection|obfuscation|concealment|hiding|theft|disclosure)|(?:face|facial|biometric) (?:templates?|embeddings?|features?) (?:\\w+ ){0,2}(?:inversion|reconstruction|leakage)|(?:model|embedding|feature) inversion|private attribute inference|biometric (?:data|information|templates?)"
+  },
+  {
+   "id": "protect_perturb",
+   "role": "anchor",
+   "area": "security",
+   "name": "Protective perturbations against unauthorized editing, personalization or deepfakes",
+   "pattern": "anti ?(?:dreambooth|customi[sz]\\w*|personali[sz]\\w*)|protective perturbations?|(?:image|photo|portrait|face) immuni[sz]\\w*|immuni[sz]\\w* (?:\\w+ ){0,2}(?:images?|photos?|portraits?|faces?)|unauthori[sz]ed (?:\\w+ ){0,2}(?:editing|personali[sz]ation|customi[sz]ation|identity|synthesis|manipulation)|malicious (?:\\w+ ){0,2}(?:editing|manipulation|customi[sz]ation|personali[sz]ation)|deepfake disruption|disrupt\\w* (?:\\w+ ){0,3}(?:deep ?fakes?|face (?:manipulation|swap\\w*|editing)|facial manipulation)|proactive (?:defen[cs]es?|protection|deepfake|forensic\\w*)|unlearnable (?:examples|data|images?|faces?)|privacy cloak\\w*|fawkes|photoguard"
+  },
+  {
+   "id": "adv_attack",
+   "role": "anchor",
+   "area": "security",
+   "name": "Adversarial, backdoor or evasion attacks and defenses (needs a face task)",
+   "pattern": "adversarial (?:attacks?|examples?|perturbations?|patch\\w*|makeup|masks?|eyeglasses|glasses|hats?|stickers?|accessor\\w*|robustness|noise|textures?|camouflage)|impersonation attacks?|dodging attacks?|backdoor\\w*|trojan\\w*|(?:data )?poisoning|evasion attacks?|anti ?forensic\\w*|master faces?|physical(?:ly realizable)? attacks?|transferable attacks?|universal adversarial"
+  },
+  {
+   "id": "demographic_bias",
+   "role": "anchor",
+   "area": "security",
+   "name": "Demographic bias, fairness or debiasing (needs a face task)",
+   "pattern": "(?:demographic|racial|race|skin tone|skin colou?r|gender|ethnic\\w*|age|sex) (?:bias\\w*|disparit\\w*|gaps?|differentials?|fairness|imbalance|groups?)|fairness|unfair\\w*|debias\\w*|bias mitigation|racial faces in the wild|rfw|bupt (?:balanced|global)face|fairface|balanced faces in the wild|bfw|casual conversations|demographic\\w*"
+  },
+  {
+   "id": "id_unlearn",
+   "role": "anchor",
+   "area": "security",
+   "name": "Identity unlearning, consent or dataset governance for face data (needs a face mention)",
+   "pattern": "(?:unlearn\\w*|forget\\w*|eras\\w*) (?:\\w+ ){0,4}(?:identit(?:y|ies)|faces?|celebrit(?:y|ies)|persons?|individuals?|people|likeness(?:es)?)|(?:identity|face|facial|celebrity|person) (?:unlearning|erasure|forgetting)|right to be forgotten|consent\\w*|web scraped (?:face|facial)\\w*|retracted (?:face )?datasets?"
+  },
+  {
+   "id": "spurious_bench",
+   "role": "exclusion",
+   "name": "Spurious-correlation or group-robustness setting (CelebA attributes as a generic benchmark)",
+   "pattern": "spurious (?:correlations?|features?|attributes?|cues?)|worst group|group (?:robust\\w*|dro)|waterbirds|shortcut (?:learning|features?)"
+  },
+  {
+   "id": "generic_gen_bench",
+   "role": "exclusion",
+   "name": "Generic image benchmarks next to face datasets (CIFAR, ImageNet, LSUN, AFHQ)",
+   "pattern": "cifar ?\\d*|imagenet\\w*|lsun\\w*|afhq\\w*|mnist|church(?:es)?|bedrooms?"
+  },
+  {
+   "id": "unseen",
+   "role": "lens",
+   "name": "Generalization to unseen generators, attacks, identities or domains",
+   "pattern": "unseen (?:\\w+ ){0,2}(?:generators?|generative models?|manipulations?|forger(?:y|ies)|attacks?|domains?|datasets?|identit(?:y|ies)|subjects?|people|faces?|methods|sources?|spoof\\w*|deepfakes?|scenarios|categories|types)|cross (?:dataset|domain|manipulation|generator|forgery|method|identity|subject|corpus|database)|(?:domain|out of distribution|ood|zero shot) generali[sz]\\w*|generali[sz]\\w* (?:\\w+ ){0,3}(?:unseen|novel|new|different|other|diverse) (?:\\w+ ){0,2}(?:generators?|manipulations?|forger(?:y|ies)|domains?|datasets?|attacks?|identit(?:y|ies)|subjects?|methods|models)|in the wild|open (?:set|world)|out of distribution|continual (?:learning|detection)|domain shifts?"
+  },
+  {
+   "id": "explain",
+   "role": "lens",
+   "name": "Explanations, rationales or grounded evidence for a decision",
+   "pattern": "explainab\\w*|explanations?|explain (?:why|the|its|their)|interpretab\\w*|rationales?|grounded|grounding|chain of thought|reasoning (?:chains?|traces?|process\\w*|paths?)|textual (?:explanations?|descriptions?|justifications?)|(?:visual|forensic) evidence|human (?:understandable|interpretable|readable)"
+  },
+  {
+   "id": "identity",
+   "role": "lens",
+   "name": "Identity: who the face belongs to (identity preservation, similarity, ID embeddings, ArcFace)",
+   "pattern": "identit(?:y|ies)|(?:id|identity) (?:consisten\\w*|similarity|embeddings?|fidelity|leakage)|arcface|cosface|adaface|magface|insightface|facenet|antelopev2|face (?:embeddings?|similarity|templates?)|(?:identity|id) preserv\\w*"
+  },
+  {
+   "id": "av_speech",
+   "role": "lens",
+   "name": "Audio-visual and speech (audio, speech, voice, lip motion)",
+   "pattern": "audio\\w*|speech|voices?|vocal|lip (?:sync\\w*|movements?|motions?|reading|shapes?)|lipsync\\w*|lipreading|spoken|acoustic|singing|talking"
+  },
+  {
+   "id": "video_time",
+   "role": "lens",
+   "name": "Video and temporal dynamics (video, temporal consistency, real-time or streaming)",
+   "pattern": "videos?|temporal\\w*|spatio ?temporal|real time|streaming|frame rate|frames|long (?:form|horizon|duration) (?:video|generation|animation)\\w*|motion"
+  },
+  {
+   "id": "text_only",
+   "role": "exclusion",
+   "name": "Text, code or LLM-only content (LLM watermarks, machine-generated text, jailbreaks)",
+   "pattern": "(?:llms?|language models?|text|code|source) watermark\\w*|watermark\\w* (?:\\w+ ){0,2}(?:llms?|large language models?|language models?|text|code|documents?)|(?:machine|ai|llm|model) generated text|jailbreak\\w*|documents?"
+  },
+  {
+   "id": "robotics",
+   "role": "exclusion",
+   "name": "Robot manipulation context (not image manipulation)",
+   "pattern": "robot\\w*|embodied|grasp\\w*|vision language action|vlas?|manipulation tasks?|dexterous"
+  }
+ ],
+ "areas": [
+  {
+   "id": "recog",
+   "key": 1,
+   "name": "Face recognition & identity",
+   "description": "Verify, identify, search or cluster people by their faces, and the identity representations and training data behind this.",
+   "title_vs_abstract": "A face-recognition phrase in the title or the abstract is enough.",
+   "clauses": [
+    {
+     "all": [
+      "fr_task"
+     ],
+     "field": "any",
+     "note": "face recognition / verification / identification / clustering named"
+    }
+   ]
+  },
+  {
+   "id": "analysis",
+   "key": 2,
+   "name": "Facial analysis & understanding",
+   "description": "Read a face: detection and landmarks, 3D shape, expression and affect, attributes and age, gaze and head pose, restoration and quality, and face understanding by MLLMs.",
+   "title_vs_abstract": "Task phrases suffice in title or abstract. Phrases that generation papers use as controls (3D face models, expressions, affect) count from the abstract only when no generation task is named; generic emotion, age and attribute terms need a face mention.",
+   "clauses": [
+    {
+     "all": [
+      "face_detect_align"
+     ],
+     "field": "any"
+    },
+    {
+     "all": [
+      "face_3d"
+     ],
+     "none": [
+      "talking",
+      "reenact_swap",
+      "head_avatar",
+      "face_edit",
+      "face_synth",
+      "id_gen"
+     ],
+     "field": "any",
+     "note": "3D face reconstruction not used as a generation control"
+    },
+    {
+     "all": [
+      "face_3d"
+     ],
+     "field": "title"
+    },
+    {
+     "all": [
+      "face_expr"
+     ],
+     "none": [
+      "talking",
+      "reenact_swap",
+      "head_avatar",
+      "face_edit",
+      "face_synth",
+      "id_gen"
+     ],
+     "field": "any",
+     "note": "expression analysis, not expression control"
+    },
+    {
+     "all": [
+      "face_expr"
+     ],
+     "field": "title"
+    },
+    {
+     "all": [
+      "affect_health",
+      "face"
+     ],
+     "none": [
+      "talking",
+      "reenact_swap",
+      "head_avatar",
+      "face_edit",
+      "face_synth",
+      "id_gen"
+     ],
+     "field": "any"
+    },
+    {
+     "all": [
+      "face_attr",
+      "face"
+     ],
+     "none": [
+      "spurious_bench",
+      "face_edit",
+      "face_synth",
+      "id_gen"
+     ],
+     "field": "any",
+     "note": "attributes/age read from faces; CelebA attributes as spurious-correlation benchmark excluded"
+    },
+    {
+     "all": [
+      "gaze_pose"
+     ],
+     "none": [
+      "talking",
+      "reenact_swap",
+      "head_avatar"
+     ],
+     "field": "any"
+    },
+    {
+     "all": [
+      "face_restore"
+     ],
+     "field": "any"
+    },
+    {
+     "all": [
+      "face_mllm"
+     ],
+     "field": "any"
+    }
+   ]
+  },
+  {
+   "id": "gen",
+   "key": 3,
+   "name": "Face generation, editing & avatars",
+   "description": "Create or change faces: talking heads and lip sync, portrait animation and reenactment, face swapping, face editing, identity-preserving generation of people, and 3D/4D head avatars.",
+   "title_vs_abstract": "Task phrases suffice in title or abstract, except that a paper already matched as Forensics or Security does not also count as Generation when the generation terms appear only in its abstract (there they name what is detected or defended against). Identity-preserving phrases need people as the subject; generic face-image synthesis next to CIFAR/ImageNet/LSUN benchmarks is excluded unless named in the title.",
+   "clauses": [
+    {
+     "all": [
+      "talking"
+     ],
+     "field": "any",
+     "defer_to": [
+      "forensics",
+      "security"
+     ]
+    },
+    {
+     "all": [
+      "reenact_swap"
+     ],
+     "field": "any",
+     "defer_to": [
+      "forensics",
+      "security"
+     ]
+    },
+    {
+     "all": [
+      "face_edit"
+     ],
+     "field": "any",
+     "defer_to": [
+      "forensics",
+      "security"
+     ]
+    },
+    {
+     "all": [
+      "id_gen",
+      "face"
+     ],
+     "field": "any",
+     "defer_to": [
+      "forensics",
+      "security"
+     ],
+     "note": "identity-preserving generation needs a face mention (precision fix)"
+    },
+    {
+     "all": [
+      "head_avatar"
+     ],
+     "field": "any",
+     "defer_to": [
+      "forensics",
+      "security"
+     ]
+    },
+    {
+     "all": [
+      "face_synth"
+     ],
+     "none": [
+      "generic_gen_bench"
+     ],
+     "field": "any",
+     "defer_to": [
+      "forensics",
+      "security"
+     ]
+    },
+    {
+     "all": [
+      "face_synth"
+     ],
+     "field": "title"
+    },
+    {
+     "all": [
+      "human_anim",
+      "face"
+     ],
+     "field": "any",
+     "defer_to": [
+      "forensics",
+      "security"
+     ],
+     "note": "full-body human animation that involves faces: usually related (R)"
+    }
+   ]
+  },
+  {
+   "id": "forensics",
+   "key": 4,
+   "name": "Deepfake & synthetic-media forensics",
+   "description": "Tell real from fake: face deepfake detection, AI-generated image/video/audio detection, manipulation localization, attribution, and watermarking/provenance of generated media.",
+   "title_vs_abstract": "Detection phrases suffice in title or abstract. A bare \"deepfake\" counts from the title, or from the abstract together with detection/forensic wording.",
+   "clauses": [
+    {
+     "all": [
+      "deepfake"
+     ],
+     "field": "title"
+    },
+    {
+     "all": [
+      "deepfake",
+      "forensic_ctx"
+     ],
+     "field": "any"
+    },
+    {
+     "all": [
+      "aigen_detect"
+     ],
+     "field": "any",
+     "none": [
+      "robotics",
+      "text_only"
+     ]
+    },
+    {
+     "all": [
+      "manip_loc"
+     ],
+     "field": "any",
+     "none": [
+      "robotics"
+     ]
+    },
+    {
+     "all": [
+      "audio_fake"
+     ],
+     "field": "any"
+    },
+    {
+     "all": [
+      "gen_attrib"
+     ],
+     "field": "any"
+    },
+    {
+     "all": [
+      "media_watermark"
+     ],
+     "field": "any",
+     "note": "watermarking counts only with deepfake / AI-generated-media detection or faces (precision fix)",
+     "any": [
+      "deepfake",
+      "aigen_detect",
+      "face"
+     ],
+     "none": [
+      "text_only"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "security",
+   "key": 5,
+   "name": "Face security, privacy & fairness",
+   "description": "Protect face systems and the people in them: anti-spoofing, attacks on face models, anonymization and privacy, protective perturbations, demographic bias and identity unlearning.",
+   "title_vs_abstract": "Face-specific phrases suffice in title or abstract; generic security terms (anti-spoofing, adversarial, fairness, unlearning, privacy) count only together with a face mention or a named face task.",
+   "clauses": [
+    {
+     "all": [
+      "face_pad",
+      "face"
+     ],
+     "field": "any"
+    },
+    {
+     "all": [
+      "face_privacy",
+      "face"
+     ],
+     "field": "any"
+    },
+    {
+     "all": [
+      "protect_perturb",
+      "face"
+     ],
+     "field": "any",
+     "note": "needs a face mention (precision fix)"
+    },
+    {
+     "all": [
+      "adv_attack"
+     ],
+     "any": [
+      "fr_task",
+      "face_detect_align",
+      "face_expr",
+      "face_attr",
+      "deepfake",
+      "face_pad"
+     ],
+     "field": "any"
+    },
+    {
+     "all": [
+      "demographic_bias",
+      "face"
+     ],
+     "any": [
+      "fr_task",
+      "face_detect_align",
+      "face_expr",
+      "face_attr",
+      "face_mllm",
+      "deepfake",
+      "face_pad"
+     ],
+     "field": "any"
+    },
+    {
+     "all": [
+      "id_unlearn",
+      "face"
+     ],
+     "field": "any"
+    }
+   ]
+  }
+ ],
+ "lenses": [
+  {
+   "code": "A",
+   "id": "mllm",
+   "name": "MLLMs and vision-language models",
+   "description": "Face and forensics work done with, or about, multimodal LLMs and vision-language models.",
+   "clause": {
+    "all": [],
+    "any": [
+     "method:vlm"
+    ],
+    "field": "any"
+   }
+  },
+  {
+   "code": "B",
+   "id": "unseen",
+   "name": "Generalization to the unseen",
+   "description": "Claims about unseen generators, manipulations, attacks, identities or domains (cross-dataset, open-set, in-the-wild).",
+   "clause": {
+    "all": [
+     "unseen"
+    ],
+    "field": "any"
+   }
+  },
+  {
+   "code": "C",
+   "id": "explain",
+   "name": "Explanations and grounded evidence",
+   "description": "Outputs that explain or ground a decision: rationales, textual explanations, chain-of-thought, interpretable evidence.",
+   "clause": {
+    "all": [
+     "explain"
+    ],
+    "field": "any"
+   }
+  },
+  {
+   "code": "D",
+   "id": "identity",
+   "name": "Identity preservation and similarity",
+   "description": "Who the face belongs to: keeping, measuring, hiding or leaking identity.",
+   "clause": {
+    "all": [
+     "identity"
+    ],
+    "field": "any"
+   }
+  },
+  {
+   "code": "E",
+   "id": "av",
+   "name": "Audio-visual and speech",
+   "description": "Audio, speech and lip motion together with faces: talking heads, lip sync, audio-visual deepfakes, spoofed speech.",
+   "clause": {
+    "all": [
+     "av_speech"
+    ],
+    "field": "any"
+   }
+  },
+  {
+   "code": "F",
+   "id": "3d",
+   "name": "3D/4D faces and neural rendering",
+   "description": "3D face models, head avatars, Gaussian splatting and NeRF.",
+   "clause": {
+    "all": [],
+    "any": [
+     "face_3d",
+     "head_avatar",
+     "method:gs3d"
+    ],
+    "field": "any"
+   }
+  },
+  {
+   "code": "G",
+   "id": "video",
+   "name": "Video and temporal dynamics",
+   "description": "Video inputs or outputs, temporal consistency, real-time or streaming systems.",
+   "clause": {
+    "all": [
+     "video_time"
+    ],
+    "field": "any"
+   }
+  },
+  {
+   "code": "H",
+   "id": "trust",
+   "name": "Attacks, privacy and fairness",
+   "description": "Adversarial and backdoor attacks, privacy, protection, unlearning and demographic bias across all five areas.",
+   "clause": {
+    "all": [],
+    "any": [
+     "adv_attack",
+     "face_privacy",
+     "protect_perturb",
+     "demographic_bias",
+     "id_unlearn"
+    ],
+    "field": "any"
+   }
+  }
+ ],
+ "methods": [
+  {
+   "id": "vlm",
+   "name": "Vision-language and multimodal LLMs",
+   "pattern": "vision ?language (?:models?|pre ?training|tasks?|understanding|alignment|assistants?|foundation models?|large models?|reasoning|navigation|action models?)|visual ?language models?|(?:multi ?modal|vision) (?:large )?language models?|large (?:multi ?modal|vision language|vision) (?:language )?models?|mllms?|lvlms?|vlms?|lmms?|vllms?|llava\\w*|qwen ?\\d*(?:\\.\\d+)? ?vl\\w*|internvl\\w*|gpt ?4 ?(?:o|v|vision)\\w*|gemini|visual instruction tuning|visual question answering|vqa\\w*|multimodal (?:llms?|assistants?|chatbots?|reasoning models?)|omni ?modal (?:llms?|models?)"
+  },
+  {
+   "id": "diffusion",
+   "name": "Diffusion, flow-matching and video generation models",
+   "pattern": "diffusion (?:models?|transformers?|probabilistic|processes|based|policy|policies|priors?|sampl\\w*|distillation|generat\\w*|backbones?|denois\\w*|language models?)|latent diffusion|stable diffusion|denoising diffusion|score based (?:generative )?models?|score matching|flow matching|rectified flows?|consistency models?|dits?|video (?:diffusion|generation|generative)(?: models?)?|text to (?:image|video)(?: models?| generation| diffusion)?|image generation models?"
+  },
+  {
+   "id": "gan",
+   "name": "GANs (generative adversarial networks)",
+   "pattern": "generative adversarial (?:networks?|nets?|training|models?|learning)|gans?|stylegan\\w*|biggan|cyclegan|pix2pix\\w*|gan (?:based|inversion|training|generators?|priors?|latent)"
+  },
+  {
+   "id": "gs3d",
+   "name": "3D Gaussian splatting and neural radiance fields",
+   "pattern": "gaussian splatting|3d gaussians?|3dgs|4dgs|gaussian splats?|neural radiance fields?|radiance fields?|nerfs?|neural rendering|novel view synthesis"
+  },
+  {
+   "id": "rl",
+   "name": "Reinforcement learning and preference optimization",
+   "pattern": "reinforcement learning|rlhf|rlvr|rlaif|grpo|dpo|ppo|policy optimi[sz]ation|policy gradients?|preference optimi[sz]ation|reward (?:models?|modell?ing|fine ?tuning|feedback|optimi[sz]ation|guided|weighted)|verifiable rewards?|group relative policy"
+  },
+  {
+   "id": "agents",
+   "name": "Agents and tool use",
+   "pattern": "agentic|(?:llm|language model|multimodal|mllm|vlm|reasoning|tool ?using|tool ?augmented|autonomous|interactive|embodied|coding|web|gui|software|research|computer use|ai) agents?|tool (?:use|using|calling|calls?|augmented|invocation|learning|integrated)|function calling|multi ?agent (?:systems?|frameworks?|collaboration|debate|llms?|reasoning)"
+  },
+  {
+   "id": "foundation",
+   "name": "Foundation models and self-supervised pretraining",
+   "pattern": "foundation models?|pre ?trained (?:vision |visual |image |language |multimodal |speech |audio )?(?:models?|encoders?|backbones?|transformers?|representations?|features)|large scale pre ?training|self ?supervised (?:learning|pre ?training|representations?|models?|objectives?)|clip (?:models?|encoders?|features?|embeddings?|space|backbones?|vit\\w*|image encoders?|text encoders?|based|score)|(?:openai|pretrained|pre trained|frozen) clip|dinov?\\d*|masked (?:auto ?encod\\w*|image modell?ing)|contrastive (?:language image )?pre ?training"
+  }
+ ],
+ "directions": {
+  "recog": [
+   {
+    "id": "recog.embed",
+    "name": "Embedding learning: losses, backbones and scale",
+    "definition": "Training objectives (margin-based softmax, sample-to-sample losses), architectures and large-scale recipes that make identity embeddings discriminative.",
+    "include": "Core FR method papers evaluated on LFW/IJB-B/IJB-C/MegaFace; ViT vs CNN studies; partial-FC style scaling.",
+    "exclude": "Generic metric-learning papers that use face data only as one benchmark (R or N)."
+   },
+   {
+    "id": "recog.hard",
+    "name": "Recognition under hard conditions",
+    "definition": "Recognition of low-resolution, distant, occluded or masked faces, across age, pose or spectrum (NIR, thermal, sketch), or from video and image sets.",
+    "include": "Surveillance / long-range FR, masked FR, cross-age and cross-pose FR, heterogeneous FR, template aggregation.",
+    "exclude": "Face restoration or super-resolution without a recognition objective (Facial analysis)."
+   },
+   {
+    "id": "recog.synth",
+    "name": "Synthetic identities and training data",
+    "definition": "Generating faces of non-existent people to train or test face recognition without scraped real faces.",
+    "include": "DCFace/Vec2Face/HyperFace-style dataset generation evaluated by FR accuracy.",
+    "exclude": "Identity-preserving generation of a given person for creative use (Generation)."
+   },
+   {
+    "id": "recog.found",
+    "name": "Foundation models and MLLMs for identity",
+    "definition": "Adapting vision or vision-language foundation models to face recognition, and measuring what MLLMs know or reveal about identity.",
+    "include": "CLIP/DINOv2/LoRA adaptation for FR; celebrity or identity recognition by VLMs.",
+    "exclude": "Identity unlearning or privacy-leakage studies whose main task is protection (Security)."
+   },
+   {
+    "id": "recog.eval",
+    "name": "Search, clustering, quality and evaluation practice",
+    "definition": "Clustering and searching face collections, open-set rejection, face image quality and score uncertainty, benchmark protocols.",
+    "include": "Face clustering, gallery search, FIQA for recognition, calibration of verification scores.",
+    "exclude": "Demographic-bias measurement (Security, co-tag Recognition)."
+   }
+  ],
+  "analysis": [
+   {
+    "id": "ana.geom",
+    "name": "Detection, landmarks, parsing, head pose and gaze",
+    "definition": "Where the face is and where it points: detection, landmarks and alignment, parsing, head-pose estimation and gaze estimation or following.",
+    "include": "Face detectors, landmark localisation, face parsing, 3D gaze estimation, gaze-target estimation.",
+    "exclude": "Eye tracking or human gaze used only as supervision for other tasks (N)."
+   },
+   {
+    "id": "ana.3d",
+    "name": "3D face reconstruction and tracking",
+    "definition": "Recovering 3D shape, expression and pose of a face from images or video.",
+    "include": "Monocular 3DMM/FLAME fitting, dense face geometry, facial performance capture.",
+    "exclude": "3D head avatars built for rendering or animation (Generation)."
+   },
+   {
+    "id": "ana.affect",
+    "name": "Expression, affect and facial behaviour",
+    "definition": "Facial expressions, action units, micro-expressions, valence/arousal, lip reading and face-derived health cues (pain, depression, remote heart rate).",
+    "include": "FER on AffectNet/RAF-DB/DFEW, AU detection, micro-expression spotting, rPPG, visual speech recognition.",
+    "exclude": "Emotion recognition from text, EEG or speech only (N); expression control in generation."
+   },
+   {
+    "id": "ana.attr",
+    "name": "Attributes, age and demographics",
+    "definition": "Predicting appearance attributes, apparent age and perceived gender or ethnicity from faces.",
+    "include": "Facial attribute recognition, age estimation on MORPH/UTKFace when faces are the task.",
+    "exclude": "CelebA attributes or face-age data used only as a generic benchmark (N)."
+   },
+   {
+    "id": "ana.restore",
+    "name": "Restoration, super-resolution and quality",
+    "definition": "Recovering high-quality faces from degraded inputs and assessing face image quality.",
+    "include": "Blind face restoration, face super-resolution, face inpainting for restoration, FIQA.",
+    "exclude": "Generic restoration papers that only list a face benchmark among many (R)."
+   },
+   {
+    "id": "ana.mllm",
+    "name": "Generalist face models and MLLM face understanding",
+    "definition": "One model or a language interface for many face tasks: face foundation representations, face VQA benchmarks, face-specialised MLLMs and their instruction or RL data.",
+    "include": "FaceXBench/Face-Human-Bench style benchmarks, face MLLMs, face foundation encoders.",
+    "exclude": "General MLLM benchmarks with a minor face subset (R)."
+   }
+  ],
+  "gen": [
+   {
+    "id": "gen.talk",
+    "name": "Talking heads and lip sync",
+    "definition": "Face videos whose mouth, expression and head motion follow speech; dubbing; speech-driven 3D facial animation; listening and dyadic heads.",
+    "include": "Audio-driven portrait video, visual dubbing, speech-to-3D-face animation.",
+    "exclude": "Lip-sync deepfake detection (Forensics)."
+   },
+   {
+    "id": "gen.animate",
+    "name": "Portrait animation and reenactment",
+    "definition": "Transfer expression and head pose from a driving signal onto a source portrait; full-body human animation where the face matters.",
+    "include": "One-shot reenactment, portrait image animation, half/full-body human video with faces (R).",
+    "exclude": "Body-only motion generation without a face component (N)."
+   },
+   {
+    "id": "gen.swap",
+    "name": "Face swapping",
+    "definition": "Replace the identity in an image or video while keeping pose, expression and context.",
+    "include": "Image and video face swapping methods and datasets.",
+    "exclude": "Detection of swapped faces (Forensics)."
+   },
+   {
+    "id": "gen.edit",
+    "name": "Face editing",
+    "definition": "Change chosen attributes of a real face (expression, age, hair, makeup, lighting) while keeping identity.",
+    "include": "Latent/text/instruction-based face editing, face aging, relighting, makeup transfer.",
+    "exclude": "Generic image-editing papers with a face example only (R)."
+   },
+   {
+    "id": "gen.idgen",
+    "name": "Identity-preserving generation of people",
+    "definition": "Generate new images or videos of a given person from reference photos without per-person fine-tuning, for one or several people.",
+    "include": "Tuning-free ID customization, identity-preserving text-to-video, multi-ID generation.",
+    "exclude": "Generic subject-driven personalization of objects or pets (N); story characters that are not human identities (R at most)."
+   },
+   {
+    "id": "gen.avatar",
+    "name": "3D/4D head avatars",
+    "definition": "Animatable 3D head models (mesh, NeRF, Gaussians) from multi-view, monocular or single-image input, including 3D-aware face GANs.",
+    "include": "Gaussian head avatars, codec avatars, full-head 3D GANs.",
+    "exclude": "Full-body avatars without facial modelling (R or N)."
+   }
+  ],
+  "forensics": [
+   {
+    "id": "for.face",
+    "name": "Face deepfake detection",
+    "definition": "Decide whether face images or videos are real or manipulated, with emphasis on generalising across datasets and manipulations.",
+    "include": "FF++/Celeb-DF/DFDC detectors, blending-artifact methods, face forgery benchmarks.",
+    "exclude": "Generation papers that mention deepfakes only as a risk (N)."
+   },
+   {
+    "id": "for.aigen",
+    "name": "AI-generated image and video detection",
+    "definition": "Generator-agnostic detection of fully synthetic images and videos, including unseen generators.",
+    "include": "Universal fake-image detectors, AI-generated video detection, AIGI benchmarks.",
+    "exclude": "Machine-generated text detection (N)."
+   },
+   {
+    "id": "for.loc",
+    "name": "Manipulation localization and grounding",
+    "definition": "Find where content was altered: masks for spliced, inpainted or edited regions, time segments in video or audio, manipulated parts of image-text pairs.",
+    "include": "IMDL, AI-edit localization, temporal forgery localization, DGM4-style grounding.",
+    "exclude": "Classic non-AI splicing localization without faces or generated media (R)."
+   },
+   {
+    "id": "for.audio",
+    "name": "Audio and audio-visual deepfakes",
+    "definition": "Detect synthetic or converted speech and generated audio, and voice-face mismatches.",
+    "include": "ASVspoof countermeasures, speech/singing deepfake detection, AV deepfake detection.",
+    "exclude": "Speaker verification without spoofing (N)."
+   },
+   {
+    "id": "for.attrib",
+    "name": "Attribution, fingerprints and provenance",
+    "definition": "Identify which generator produced a fake, and mark or trace generated media (watermarking, provenance).",
+    "include": "Open-set model attribution, GAN/diffusion fingerprints, image/video/audio watermarking (R).",
+    "exclude": "LLM text watermarking and model-ownership fingerprinting (N)."
+   },
+   {
+    "id": "for.explain",
+    "name": "Explainable and MLLM-based forensics",
+    "definition": "Verdict plus grounded, readable rationale, often by MLLMs trained with RL or used as tool-using agents.",
+    "include": "MLLM forgery reasoning, R1-style detectors, multi-agent forensic systems.",
+    "exclude": "MLLM-as-judge quality assessment of generated images (N)."
+   }
+  ],
+  "security": [
+   {
+    "id": "sec.pad",
+    "name": "Anti-spoofing and attack detection",
+    "definition": "Detect presentation attacks (print, replay, 3D mask), face morphs and injected faces before a face system accepts them.",
+    "include": "Face anti-spoofing / PAD, morphing attack detection, unified physical-digital attack detection.",
+    "exclude": "Voice anti-spoofing (Forensics); fingerprint or iris PAD (N)."
+   },
+   {
+    "id": "sec.adv",
+    "name": "Adversarial and backdoor attacks on face systems",
+    "definition": "Adversarial inputs or poisoned data that make face recognizers or face forensics models fail, and defenses.",
+    "include": "Adversarial makeup/patches on FR, backdoors in face forgery detectors.",
+    "exclude": "Generic adversarial papers that list face recognition as one target (R)."
+   },
+   {
+    "id": "sec.privacy",
+    "name": "Anonymization, de-identification and identity leakage",
+    "definition": "Hide or remove identity in images, templates and models, and measure identity leakage.",
+    "include": "Face anonymization, anti-face-recognition cloaks, template protection, model inversion on faces.",
+    "exclude": "Text or tabular anonymization (N)."
+   },
+   {
+    "id": "sec.protect",
+    "name": "Protective perturbations against generator misuse",
+    "definition": "Immunize photos so deepfake editing or personalization cannot reproduce the person.",
+    "include": "Anti-DreamBooth / anti-customization, deepfake disruption, robustness to purification.",
+    "exclude": "Generic image immunization without people (R)."
+   },
+   {
+    "id": "sec.fair",
+    "name": "Demographic bias and fairness",
+    "definition": "Measure and reduce performance gaps across demographic groups in face systems.",
+    "include": "Bias in FR, FER, PAD or deepfake detection; balanced face datasets.",
+    "exclude": "CelebA group-robustness benchmarks (N); text-to-image demographic balance (N unless faces are evaluated)."
+   },
+   {
+    "id": "sec.unlearn",
+    "name": "Identity unlearning, consent and data governance",
+    "definition": "Remove identities from recognizers, generators or MLLMs, and govern consent for face data.",
+    "include": "Identity/celebrity unlearning in VLMs and generators, face dataset governance.",
+    "exclude": "Generic machine unlearning that only cites the right to be forgotten (N)."
+   }
+  ]
+ },
+ "relevance_labels": {
+  "C": "Core: faces, or deepfake/synthetic-media detection, are a main task or main evaluation domain.",
+  "R": "Related: a meaningful face/deepfake component (dedicated experiment, application section, dataset) while the main task is something else; also adjacent problems: generic image-manipulation localization, watermarking/provenance of generated media, full-body human avatars/animation with a face component.",
+  "N": "Excluded: faces only as a generic benchmark (CelebA/FFHQ), passing mentions, other senses of the words, text-only machine-generated-text detection or watermarking, body pose or sign language without a face."
+ }
+}

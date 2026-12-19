@@ -1,0 +1,32 @@
+{
+  "about": "Official ICLR program-committee counts, used only to sanity-check the snapshot counts. Official counts use different definitions (for example 'valid, format-compliant submissions'), so small differences are expected.",
+  "years": {
+    "2024": {
+      "submissions": 7262,
+      "accepted": 2260,
+      "source_url": "https://media.iclr.cc/Conferences/ICLR2025/ICLR2025_Fact_Sheet.pdf",
+      "source_text": "11,603 submissions, 3704 accepted ... 4,341 more submissions, 1,444 more accepted compared to last year",
+      "derived": "2024 values = 2025 values minus the stated increases (11,603 - 4,341; 3,704 - 1,444)"
+    },
+    "2025": {
+      "submissions": 11603,
+      "accepted": 3704,
+      "orals": 213,
+      "source_url": "https://media.iclr.cc/Conferences/ICLR2025/ICLR2025_Fact_Sheet.pdf",
+      "source_text": "11,603 submissions, 3704 accepted; 32% acceptance rate (last year: 31%); 213 Oral Presentations; 85 Spotlight Posters"
+    },
+    "2026": {
+      "submissions": 19525,
+      "desk_rejected": 779,
+      "withdrawn": 5042,
+      "decided": 13763,
+      "accepted": 5355,
+      "rejected": 8408,
+      "reviews": 76139,
+      "orals": 224,
+      "source_url": "https://blog.iclr.cc/2026/03/31/a-retrospective-on-the-iclr-2026-review-process/",
+      "source_text": "ICLR 2026 received 19,525 valid, format-compliant submissions. 779 submissions were desk rejected for procedural/content violations and 5,042 were withdrawn, so that ultimately 13,763 submissions received an accept or reject decision based on 76,139 reviews provided by 18,054 reviewers. ... Of those decisions, 5,355 papers were accepted and 8,408 were rejected, representing an acceptance rate of 27.4%.",
+      "also": "ICLR 2026 fact sheet (https://media.iclr.cc/Conferences/ICLR2026/ICLR2026_Fact_Sheet.pdf): 19,525 submissions, 5357 accepted; 224 Oral Presentations"
+    }
+  }
+}
